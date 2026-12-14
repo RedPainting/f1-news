@@ -103,7 +103,7 @@ nav button[aria-selected="true"] .lb{transform:translateY(-6px)}
   }
   function load(){
     return fetch("news.json?t="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
-    .then(function(j){data=j;render();searchCheck(j);return j;})
+    .then(function(j){data=j;render();return j;})
     .catch(function(){ if(!data){$("meta").textContent="Couldn\u2019t load the news. Check your connection and tap Refresh.";$("meta").className="meta err";} return null; });
   }
   document.querySelector("nav").addEventListener("click",function(ev){
@@ -113,107 +113,32 @@ nav button[aria-selected="true"] .lb{transform:translateY(-6px)}
   });
   document.addEventListener("visibilitychange",function(){if(!document.hidden)load();});
 
-  /* ---------- Refresh: reloads the news and asks for a fresh search ---------- */
-  var HOOK="https://api2.cursor.sh/automations/webhook/c3d0957a-9469-5e6a-ab16-6dd505746eb0";
-  var SIGN_KEY="1b49c0e99747dd279d2344acb4d348641dfc2aa8101972b4";
-  var K_LAST="f1news.lastSearch", K_RUN="f1news.searchRun";
-  var COOLDOWN=10*60*1000, POLL_EVERY=30*1000, POLL_MAX=20*60*1000;
-  var pollTimer=null, msgTimer=null, busy=false, run=null;
-  function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
-  function lsSet(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){}}
-  function hhmm(t){var d=new Date(t);return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);}
+  /* ---------- Refresh: reloads the news ---------- */
+  var msgTimer=null, busy=false;
   function setStatus(txt,cls){
     var st=$("status"); clearTimeout(msgTimer);
     st.textContent=txt||""; st.className="status"+(txt?" show":"")+(cls?" "+cls:"");
   }
-  function flash(txt,cls,ms){setStatus(txt,cls);msgTimer=setTimeout(function(){ if(!run&&!busy)setStatus(""); },ms||6000);}
-  function lastAt(){return parseInt(lsGet(K_LAST)||"0",10)||0;}
-  function inCooldown(){return Date.now()-lastAt()<COOLDOWN;}
-  function loadRun(){try{run=JSON.parse(lsGet(K_RUN)||"null");}catch(e){run=null;} if(run&&(!run.start||Date.now()-run.start>POLL_MAX)){run=null;lsSet(K_RUN,null);}}
+  function flash(txt,cls,ms){setStatus(txt,cls);msgTimer=setTimeout(function(){ if(!busy)setStatus(""); },ms||6000);}
   function setBtn(){
     var btn=$("refresh");
-    if(run){btn.disabled=true;btn.textContent="Searching\u2026";}
-    else if(busy){btn.disabled=true;btn.textContent="Checking\u2026";}
-    else {btn.disabled=false;btn.textContent="Refresh";}
+    btn.disabled=busy;btn.textContent=busy?"Checking…":"Refresh";
   }
-  function stopPolling(){clearTimeout(pollTimer);pollTimer=null;}
-  function finishRun(found){
-    run=null;lsSet(K_RUN,null);stopPolling();setBtn();
-    if(found)flash("Updated","ok",8000);
-    else flash("No new stories yet","warn",12000);
-  }
-  function searchCheck(j){
-    if(!run||!j)return;
-    if(run.base==null){run.base=j.updated||"";lsSet(K_RUN,JSON.stringify(run));return;}
-    if((j.updated||"")!==run.base){finishRun(true);}
-  }
-  function poll(){
-    if(!run)return;
-    if(Date.now()-run.start>POLL_MAX){finishRun(false);return;}
-    fetch("news.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;})
-    .then(function(j){
-      if(j&&run){
-        var changed=false;
-        if(run.base==null){run.base=j.updated||"";lsSet(K_RUN,JSON.stringify(run));}
-        else changed=(j.updated||"")!==run.base;
-        data=j;render();
-        if(changed)finishRun(true);
-      }
-    })
-    .catch(function(){})
-    .then(function(){ if(run){ if(Date.now()-run.start>POLL_MAX)finishRun(false); else pollTimer=setTimeout(poll,POLL_EVERY);} });
-  }
-  function startPolling(){stopPolling();pollTimer=setTimeout(poll,POLL_EVERY);}
-
-  function hex(buf){var a=new Uint8Array(buf),s="";for(var i=0;i<a.length;i++)s+=("0"+a[i].toString(16)).slice(-2);return s;}
-  function sign(t,body){
-    var enc=new TextEncoder();
-    return crypto.subtle.importKey("raw",enc.encode(SIGN_KEY),{name:"HMAC",hash:"SHA-256"},false,["sign"])
-      .then(function(k){return crypto.subtle.sign("HMAC",k,enc.encode(t+"."+body));})
-      .then(function(sig){return "t="+t+",v1="+hex(sig);});
-  }
-
   function onRefresh(){
-    if(busy||run)return;
-    var before=data?(data.updated||""):null;
-    if(inCooldown()){
-      busy=true;setBtn();
-      load().then(function(j){
-        busy=false;setBtn();
-        if(!j){flash("Couldn\u2019t reach the news. Check your connection.","warn",7000);return;}
-        if(before!==null&&(j.updated||"")!==before)flash("Updated","ok",7000);
-        else flash("Already up to date. Next search possible at "+hhmm(lastAt()+COOLDOWN),"ok",7000);
-      });
-      return;
-    }
-    busy=true;setBtn();
-    load();
-    var base=data?(data.updated||""):null;
-    var body=JSON.stringify({source:"f1-news-app"});
-    var t=String(Math.floor(Date.now()/1000));
-    sign(t,body).then(function(sig){
-      return fetch(HOOK,{method:"POST",headers:{"Content-Type":"application/json","x-client-key":sig},body:body});
-    }).then(function(r){
-      busy=false;
-      if(!r.ok){setBtn();flash("Couldn't start the search","warn",8000);return;}
-      var now=Date.now(); lsSet(K_LAST,String(now));
-      run={start:now,base:base==null?(data?(data.updated||""):null):base}; lsSet(K_RUN,JSON.stringify(run));
-      setBtn(); setStatus("Searching for new stories\u2026 a few minutes"); startPolling();
-    }).catch(function(){
-      busy=false;setBtn();flash("Couldn't start the search","warn",8000);
+    if(busy)return;
+    var before=data?JSON.stringify(data):null;
+    busy=true;setBtn();setStatus("Checking…");
+    load().then(function(j){
+      busy=false;setBtn();
+      if(!j){flash("Couldn’t load the news. Check your connection.","warn",7000);return;}
+      if(before!==null&&JSON.stringify(j)!==before)flash("Updated","ok",7000);
+      else flash("Up to date","ok",7000);
     });
   }
   $("refresh").addEventListener("click",onRefresh);
 
-  loadRun();
   render();
-  load().then(function(){
-    if(run){
-      if(data&&run.base!=null&&(data.updated||"")!==run.base)finishRun(true);
-      else if(Date.now()-run.start>POLL_MAX)finishRun(false);
-      else {setBtn();setStatus("Searching for new stories\u2026 a few minutes");startPolling();}
-    } else setBtn();
-  });
+  load();
 })();
 </script>
 </body>
