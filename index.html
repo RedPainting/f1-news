@@ -50,7 +50,6 @@ h2{margin:0;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:u
 .t{font-weight:700;font-size:16px;line-height:1.3;color:var(--ink)}
 .d{color:var(--muted);font-size:13px;margin-top:3px}
 .d b{color:var(--accent);font-weight:600}
-.more{display:block;margin:12px 0 0 20px;background:none;border:0;padding:6px 0;color:var(--accent);font:inherit;font-size:15px;font-weight:500;cursor:pointer}
 .empty{color:var(--muted);padding:26px 0;text-align:center}
 .err{color:var(--warn)}
 /* key sheet */
@@ -89,7 +88,6 @@ nav button[aria-selected="true"] .lb{transform:translateY(-6px)}
   <div class="status" id="status" role="status" aria-live="polite"></div>
   <div class="keyline" id="keyline" hidden><button class="link" id="change-key" type="button">Change refresh key</button></div>
   <ul class="tl" id="list"></ul>
-  <div id="more-wrap"></div>
 </main>
 <div class="sheet-bg" id="sheet-bg" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
@@ -113,7 +111,7 @@ nav button[aria-selected="true"] .lb{transform:translateY(-6px)}
 <script>
 (function(){
   var TABS={f1_nl:"F1 · Nederlands",f1_en:"F1 · English",max_nl:"Max Verstappen · Nederlands",max_en:"Max Verstappen · English"};
-  var LIMIT=8, KEY="f1news.tab", data=null, tab="f1_nl", expanded=false;
+  var KEY="f1news.tab", data=null, tab="f1_nl";
   var $=function(id){return document.getElementById(id)};
   try{var s=localStorage.getItem(KEY);if(s&&TABS[s])tab=s;}catch(e){}
   var h=(location.hash||"").replace("#","");if(TABS[h])tab=h;
@@ -122,23 +120,18 @@ nav button[aria-selected="true"] .lb{transform:translateY(-6px)}
     var tabs=document.querySelectorAll("nav button");
     for(var i=0;i<tabs.length;i++){tabs[i].setAttribute("aria-selected",tabs[i].getAttribute("data-k")===tab?"true":"false");}
     $("sub").textContent=TABS[tab];
-    var list=$("list"), mw=$("more-wrap"); list.innerHTML=""; mw.innerHTML="";
+    var list=$("list"); list.innerHTML="";
     if(!data){return;}
     var items=(data.tabs&&data.tabs[tab])||[];
     $("meta").textContent="Updated "+(data.updated||"—")+" · "+items.length+" "+(items.length===1?"story":"stories");
     if(!items.length){var li=el("li","empty","No stories yet.");li.style.border="0";list.appendChild(li);return;}
-    var shown=expanded?items:items.slice(0,LIMIT);
-    shown.forEach(function(it){
+    items.forEach(function(it){
       var li=el("li"), a=el("a"); a.href=it.href; a.target="_blank"; a.rel="noopener noreferrer";
       a.appendChild(el("div","t",it.title));
       var d=el("div","d"); var b=el("b",null,it.site||""); d.appendChild(b);
       if(it.date){d.appendChild(document.createTextNode(" · "+it.date));}
       a.appendChild(d); li.appendChild(a); list.appendChild(li);
     });
-    if(!expanded&&items.length>LIMIT){
-      var m=el("button","more","More stories ⌄"); m.type="button";
-      m.onclick=function(){expanded=true;render();}; mw.appendChild(m);
-    }
   }
   function load(manual){
     var btn=$("refresh"); btn.disabled=true;
@@ -149,7 +142,7 @@ nav button[aria-selected="true"] .lb{transform:translateY(-6px)}
   }
   document.querySelector("nav").addEventListener("click",function(ev){
     var b=ev.target.closest("button[data-k]");if(!b)return;
-    tab=b.getAttribute("data-k");expanded=false;try{localStorage.setItem(KEY,tab);}catch(e){}
+    tab=b.getAttribute("data-k");try{localStorage.setItem(KEY,tab);}catch(e){}
     render();window.scrollTo(0,0);
   });
   $("refresh").addEventListener("click",function(){load(true);});
