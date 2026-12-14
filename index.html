@@ -25,11 +25,20 @@ header{padding:10px 0 6px}
 h1{font-family:var(--f-display);font-weight:800;font-size:34px;line-height:1.1;letter-spacing:-.02em;margin:0}
 .sub{color:var(--accent);font-weight:600;font-size:17px;margin-top:4px}
 .meta{color:var(--muted);font-size:13px;margin-top:4px}
-.bar{display:flex;align-items:center;justify-content:space-between;margin:22px 0 10px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:22px 0 10px}
+.pills{display:flex;gap:8px;flex:none}
 h2{margin:0;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-.pill{border:1px solid var(--accent);background:transparent;color:var(--accent);border-radius:999px;padding:6px 16px;font:inherit;font-size:13px;font-weight:600;min-height:32px;cursor:pointer}
+.pill{border:1px solid var(--accent);background:transparent;color:var(--accent);border-radius:999px;padding:6px 16px;font:inherit;font-size:13px;font-weight:600;min-height:32px;cursor:pointer;white-space:nowrap}
 .pill:active{background:var(--accent-soft)}
 .pill[disabled]{opacity:.5}
+.pill.solid{background:var(--accent);color:var(--on-accent)}
+.pill.solid:active{background:#7fd4ee}
+.pill.plain{border-color:var(--line);color:var(--muted)}
+#search{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.status{display:none;font-size:13px;color:var(--muted);margin:-2px 0 10px}
+.status.show{display:block}
+.status.ok{color:var(--run)}
+.status.warn{color:var(--warn)}
 /* timeline */
 .tl{list-style:none;margin:0 0 0 8px;padding:0;border-left:2px solid var(--line)}
 .tl li{position:relative;border-bottom:1px solid var(--line);margin-left:0}
@@ -44,6 +53,19 @@ h2{margin:0;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:u
 .more{display:block;margin:12px 0 0 20px;background:none;border:0;padding:6px 0;color:var(--accent);font:inherit;font-size:15px;font-weight:500;cursor:pointer}
 .empty{color:var(--muted);padding:26px 0;text-align:center}
 .err{color:var(--warn)}
+/* key sheet */
+.sheet-bg{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+.sheet-bg[hidden]{display:none}
+.sheet{width:100%;max-width:560px;background:var(--surface);border:1px solid var(--line);border-radius:26px 26px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px))}
+.sheet h3{margin:0 0 6px;font-family:var(--f-display);font-size:20px;font-weight:700}
+.sheet p{margin:0 0 14px;color:var(--muted);font-size:14px}
+.sheet input{width:100%;background:var(--sunk);border:1px solid var(--line);border-radius:12px;color:var(--ink);font:inherit;font-size:16px;padding:11px 12px;margin-bottom:14px}
+.sheet .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sheet .row .grow{flex:1}
+.keyline{margin:-4px 0 8px;text-align:right}
+.keyline[hidden]{display:none}
+.keyline .link{font-size:12px;padding:2px 0}
+.link{background:none;border:0;padding:6px 4px;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
 /* bottom tab bar */
 nav{position:fixed;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:20;background:var(--surface);border:1px solid var(--line);border-radius:26px;padding:6px;max-width:540px;margin:0 auto;box-shadow:0 10px 30px -10px rgba(0,0,0,.8)}
 nav .in{display:grid;grid-template-columns:repeat(4,1fr);height:var(--nav-h)}
@@ -63,10 +85,25 @@ nav button[aria-selected="true"] .lb{transform:translateY(-6px)}
     <div class="sub" id="sub"></div>
     <div class="meta" id="meta">Loading…</div>
   </header>
-  <div class="bar"><h2>Latest stories</h2><button class="pill" id="refresh" type="button">Refresh</button></div>
+  <div class="bar"><h2>Latest stories</h2><div class="pills"><button class="pill solid" id="search" type="button">Search now</button><button class="pill" id="refresh" type="button">Refresh</button></div></div>
+  <div class="status" id="status" role="status" aria-live="polite"></div>
+  <div class="keyline" id="keyline" hidden><button class="link" id="change-key" type="button">Change refresh key</button></div>
   <ul class="tl" id="list"></ul>
   <div id="more-wrap"></div>
 </main>
+<div class="sheet-bg" id="sheet-bg" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <h3 id="sheet-title">Paste your refresh key once</h3>
+    <p id="sheet-msg">It's saved only on this phone, so you won't need to paste it again.</p>
+    <input id="key-input" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Refresh key">
+    <div class="row">
+      <button class="link" id="clear-key" type="button">Clear saved key</button>
+      <span class="grow"></span>
+      <button class="pill plain" id="key-cancel" type="button">Cancel</button>
+      <button class="pill solid" id="key-save" type="button">Save</button>
+    </div>
+  </div>
+</div>
 <nav aria-label="News tabs"><div class="in" role="tablist">
   <button role="tab" data-k="f1_nl" aria-label="F1 Dutch"><span class="ic">🇳🇱</span><span class="lb">F1</span></button>
   <button role="tab" data-k="f1_en" aria-label="F1 English"><span class="ic">🇬🇧</span><span class="lb">F1</span></button>
@@ -105,8 +142,8 @@ nav button[aria-selected="true"] .lb{transform:translateY(-6px)}
   }
   function load(manual){
     var btn=$("refresh"); btn.disabled=true;
-    fetch("news.json?t="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
-    .then(function(j){data=j;render();})
+    return fetch("news.json?t="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+    .then(function(j){data=j;render();searchCheck(j);})
     .catch(function(){ if(!data){$("meta").textContent="Couldn’t load the news. Check your connection and tap Refresh.";$("meta").className="meta err";} })
     .then(function(){btn.disabled=false;});
   }
@@ -117,7 +154,118 @@ nav button[aria-selected="true"] .lb{transform:translateY(-6px)}
   });
   $("refresh").addEventListener("click",function(){load(true);});
   document.addEventListener("visibilitychange",function(){if(!document.hidden)load(false);});
-  render();load(false);
+
+  /* ---------- Search now: asks for a fresh deep search ---------- */
+  var HOOK="https://api2.cursor.sh/automations/webhook/c3d0957a-9469-5e6a-ab16-6dd505746eb0";
+  var K_KEY="f1news.searchKey", K_LAST="f1news.lastSearch", K_RUN="f1news.searchRun";
+  var COOLDOWN=10*60*1000, POLL_EVERY=30*1000, POLL_MAX=20*60*1000;
+  var pollTimer=null, tickTimer=null, msgTimer=null, posting=false, run=null;
+  function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+  function lsSet(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){}}
+  function hhmm(t){var d=new Date(t);return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);}
+  function setStatus(txt,cls){
+    var st=$("status"); clearTimeout(msgTimer);
+    st.textContent=txt||""; st.className="status"+(txt?" show":"")+(cls?" "+cls:"");
+  }
+  function flash(txt,cls,ms){setStatus(txt,cls);msgTimer=setTimeout(function(){updateSearchUI();},ms||6000);}
+  function lastAt(){return parseInt(lsGet(K_LAST)||"0",10)||0;}
+  function loadRun(){try{run=JSON.parse(lsGet(K_RUN)||"null");}catch(e){run=null;} if(run&&(!run.start||Date.now()-run.start>POLL_MAX)){run=null;lsSet(K_RUN,null);}}
+  function updateSearchUI(){
+    var btn=$("search"), now=Date.now(), last=lastAt();
+    if(posting){btn.disabled=true;btn.textContent="Starting…";return;}
+    if(run){btn.disabled=true;btn.textContent="Searching…";setStatus("Searching… this takes a few minutes");return;}
+    if(now-last<COOLDOWN){
+      btn.disabled=true;btn.textContent="Search now";
+      setStatus("You can search again at "+hhmm(last+COOLDOWN)+".");
+      clearTimeout(tickTimer);tickTimer=setTimeout(updateSearchUI,Math.max(1000,last+COOLDOWN-now+500));
+      return;
+    }
+    btn.disabled=false;btn.textContent="Search now";setStatus("");
+  }
+  function stopPolling(){clearTimeout(pollTimer);pollTimer=null;}
+  function finishRun(found){
+    run=null;lsSet(K_RUN,null);stopPolling();
+    updateSearchUI();
+    if(found)flash("Updated","ok",8000);
+    else flash("No new news showed up yet. Tap Refresh later to check.","warn",12000);
+  }
+  function searchCheck(j){
+    if(!run||!j)return;
+    if(run.base==null){run.base=j.updated||"";lsSet(K_RUN,JSON.stringify(run));return;}
+    if((j.updated||"")!==run.base){finishRun(true);}
+  }
+  function poll(){
+    if(!run)return;
+    if(Date.now()-run.start>POLL_MAX){finishRun(false);return;}
+    fetch("news.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;})
+    .then(function(j){ if(j){var changed=false;if(run){if(run.base==null){run.base=j.updated||"";lsSet(K_RUN,JSON.stringify(run));}else changed=(j.updated||"")!==run.base;}data=j;render();if(run&&changed){finishRun(true);}} })
+    .catch(function(){})
+    .then(function(){ if(run){ if(Date.now()-run.start>POLL_MAX)finishRun(false); else pollTimer=setTimeout(poll,POLL_EVERY);} });
+  }
+  function startPolling(){stopPolling();pollTimer=setTimeout(poll,POLL_EVERY);}
+  function startSearch(){
+    var key=lsGet(K_KEY);
+    if(!key){openSheet("");return;}
+    if(posting||run||Date.now()-lastAt()<COOLDOWN)return;
+    posting=true;updateSearchUI();
+    var base=data?(data.updated||""):null;
+    fetch(HOOK,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},body:JSON.stringify({source:"f1-news-app"})})
+    .then(function(r){
+      posting=false;
+      if(r.status===401||r.status===403){lsSet(K_KEY,null);updateKeyline();openSheet("Key not accepted, paste it again");updateSearchUI();return;}
+      if(!r.ok){flash("Couldn’t start the search. Please try again in a bit.","warn",8000);updateSearchUI();return;}
+      var t=Date.now(); lsSet(K_LAST,String(t));
+      run={start:t,base:base}; lsSet(K_RUN,JSON.stringify(run));
+      updateSearchUI(); startPolling();
+    })
+    .catch(function(){posting=false;flash("Couldn’t start the search. Check your connection and try again.","warn",8000);updateSearchUI();});
+  }
+
+  /* key sheet */
+  function openSheet(msg){
+    var has=!!lsGet(K_KEY);
+    $("sheet-title").textContent=has?"Change your refresh key":"Paste your refresh key once";
+    $("sheet-msg").textContent=msg||"It's saved only on this phone, so you won't need to paste it again.";
+    $("sheet-msg").style.color=msg?"var(--warn)":"";
+    $("clear-key").style.display=has?"":"none";
+    $("key-input").value="";
+    $("sheet-bg").hidden=false;
+    setTimeout(function(){$("key-input").focus();},50);
+  }
+  function closeSheet(){$("sheet-bg").hidden=true;$("key-input").value="";}
+  $("key-save").addEventListener("click",function(){
+    var v=($("key-input").value||"").trim().replace(/^Bearer\s+/i,"").trim();
+    if(!v){$("sheet-msg").textContent="Please paste the key first.";$("sheet-msg").style.color="var(--warn)";return;}
+    lsSet(K_KEY,v);closeSheet();updateKeyline();
+    flash("Key saved. Tap Search now to get fresh news.","ok",6000);
+  });
+  $("key-cancel").addEventListener("click",closeSheet);
+  $("sheet-bg").addEventListener("click",function(ev){if(ev.target===$("sheet-bg"))closeSheet();});
+  $("clear-key").addEventListener("click",function(){lsSet(K_KEY,null);closeSheet();updateKeyline();flash("Saved key cleared.");});
+  $("change-key").addEventListener("click",function(){openSheet("");});
+  function updateKeyline(){$("keyline").hidden=!lsGet(K_KEY);}
+  $("key-input").addEventListener("keydown",function(ev){if(ev.key==="Enter")$("key-save").click();});
+
+  /* tap = search, long-press (hold) = change key */
+  var pressT=null, longPressed=false;
+  var sb=$("search");
+  function pressStart(){longPressed=false;clearTimeout(pressT);pressT=setTimeout(function(){longPressed=true;openSheet("");},700);}
+  function pressEnd(){clearTimeout(pressT);}
+  sb.addEventListener("touchstart",pressStart,{passive:true});
+  sb.addEventListener("touchend",pressEnd);sb.addEventListener("touchmove",pressEnd);sb.addEventListener("touchcancel",pressEnd);
+  sb.addEventListener("mousedown",pressStart);sb.addEventListener("mouseup",pressEnd);sb.addEventListener("mouseleave",pressEnd);
+  sb.addEventListener("contextmenu",function(ev){ev.preventDefault();});
+  sb.addEventListener("click",function(){ if(longPressed){longPressed=false;return;} startSearch(); });
+
+  loadRun();updateKeyline();
+  render();
+  load(false).then(function(){
+    if(run){
+      if(data&&run.base!=null&&(data.updated||"")!==run.base)finishRun(true);
+      else if(Date.now()-run.start>POLL_MAX)finishRun(false);
+      else {updateSearchUI();startPolling();}
+    } else updateSearchUI();
+  });
 })();
 </script>
 </body>
