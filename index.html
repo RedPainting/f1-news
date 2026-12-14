@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>F1 News</title>
+<meta name="theme-color" content="#0c0c0e">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="F1 News">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<style>
+/* Look copied from Time Recorder (dark, cyan accent, ring-dot timeline, rounded tab bar) */
+:root{--bg:#0c0c0e;--surface:#1c1c1f;--sunk:#141416;--line:#2c2c31;--ink:#f5f5f7;--muted:#98a1ad;--accent:#58c7e8;--accent-rgb:88,199,232;--accent-soft:rgba(88,199,232,.18);--on-accent:#06222b;--run:#6ad36f;--warn:#f0b440;--danger:#e8564a;--f-body:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;--f-display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,system-ui,sans-serif;--nav-h:64px;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45;-webkit-text-size-adjust:100%;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px));padding-top:max(14px,env(safe-area-inset-top,0px));padding-bottom:calc(var(--nav-h) + 40px + env(safe-area-inset-bottom,0px))}
+main{max-width:560px;margin:0 auto}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header{padding:10px 0 6px}
+h1{font-family:var(--f-display);font-weight:800;font-size:34px;line-height:1.1;letter-spacing:-.02em;margin:0}
+.sub{color:var(--accent);font-weight:600;font-size:17px;margin-top:4px}
+.meta{color:var(--muted);font-size:13px;margin-top:4px}
+.bar{display:flex;align-items:center;justify-content:space-between;margin:22px 0 10px}
+h2{margin:0;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.pill{border:1px solid var(--accent);background:transparent;color:var(--accent);border-radius:999px;padding:6px 16px;font:inherit;font-size:13px;font-weight:600;min-height:32px;cursor:pointer}
+.pill:active{background:var(--accent-soft)}
+.pill[disabled]{opacity:.5}
+/* timeline */
+.tl{list-style:none;margin:0 0 0 8px;padding:0;border-left:2px solid var(--line)}
+.tl li{position:relative;border-bottom:1px solid var(--line);margin-left:0}
+.tl li:last-child{border-bottom:0}
+.tl li::before{content:"";position:absolute;left:-8px;top:16px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:2.5px solid var(--accent)}
+.tl li.new::before{border-color:var(--run)}
+.tl a{display:block;padding:11px 0 12px 20px;color:inherit;text-decoration:none}
+.tl a:active{background:rgba(255,255,255,.04)}
+.t{font-weight:700;font-size:16px;line-height:1.3;color:var(--ink)}
+.d{color:var(--muted);font-size:13px;margin-top:3px}
+.d b{color:var(--accent);font-weight:600}
+.more{display:block;margin:12px 0 0 20px;background:none;border:0;padding:6px 0;color:var(--accent);font:inherit;font-size:15px;font-weight:500;cursor:pointer}
+.empty{color:var(--muted);padding:26px 0;text-align:center}
+.err{color:var(--warn)}
+/* bottom tab bar */
+nav{position:fixed;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:20;background:var(--surface);border:1px solid var(--line);border-radius:26px;padding:6px;max-width:540px;margin:0 auto;box-shadow:0 10px 30px -10px rgba(0,0,0,.8)}
+nav .in{display:grid;grid-template-columns:repeat(4,1fr);height:var(--nav-h)}
+nav button{position:relative;border:0;background:none;color:rgba(255,255,255,.55);font:inherit;font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;padding:0 0 6px;cursor:pointer;min-width:0}
+nav .ic{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;line-height:1;border:1.5px solid transparent;transition:transform .2s,border-color .2s,background .2s,box-shadow .2s}
+nav button[aria-selected="true"]{color:#fff}
+nav button[aria-selected="true"] .ic{transform:translateY(-8px);border-color:var(--accent);background:var(--bg);box-shadow:0 0 0 4px var(--surface),0 6px 12px -2px rgba(0,0,0,.7)}
+nav button[aria-selected="true"] .lb{transform:translateY(-6px)}
+.lb{transition:transform .2s}
+@media (prefers-reduced-motion:reduce){nav .ic,.lb{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>F1 News</h1>
+    <div class="sub" id="sub"></div>
+    <div class="meta" id="meta">Loading…</div>
+  </header>
+  <div class="bar"><h2>Latest stories</h2><button class="pill" id="refresh" type="button">Refresh</button></div>
+  <ul class="tl" id="list"></ul>
+  <div id="more-wrap"></div>
+</main>
+<nav aria-label="News tabs"><div class="in" role="tablist">
+  <button role="tab" data-k="f1_nl" aria-label="F1 Dutch"><span class="ic">🇳🇱</span><span class="lb">F1</span></button>
+  <button role="tab" data-k="f1_en" aria-label="F1 English"><span class="ic">🇬🇧</span><span class="lb">F1</span></button>
+  <button role="tab" data-k="max_nl" aria-label="Max Dutch"><span class="ic">🇳🇱</span><span class="lb">Max</span></button>
+  <button role="tab" data-k="max_en" aria-label="Max English"><span class="ic">🇬🇧</span><span class="lb">Max</span></button>
+</div></nav>
+<script>
+(function(){
+  var TABS={f1_nl:"F1 · Nederlands",f1_en:"F1 · English",max_nl:"Max Verstappen · Nederlands",max_en:"Max Verstappen · English"};
+  var LIMIT=8, KEY="f1news.tab", data=null, tab="f1_nl", expanded=false;
+  var $=function(id){return document.getElementById(id)};
+  try{var s=localStorage.getItem(KEY);if(s&&TABS[s])tab=s;}catch(e){}
+  var h=(location.hash||"").replace("#","");if(TABS[h])tab=h;
+  function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+  function render(){
+    var tabs=document.querySelectorAll("nav button");
+    for(var i=0;i<tabs.length;i++){tabs[i].setAttribute("aria-selected",tabs[i].getAttribute("data-k")===tab?"true":"false");}
+    $("sub").textContent=TABS[tab];
+    var list=$("list"), mw=$("more-wrap"); list.innerHTML=""; mw.innerHTML="";
+    if(!data){return;}
+    var items=(data.tabs&&data.tabs[tab])||[];
+    $("meta").textContent="Updated "+(data.updated||"—")+" · "+items.length+" "+(items.length===1?"story":"stories");
+    if(!items.length){var li=el("li","empty","No stories yet.");li.style.border="0";list.appendChild(li);return;}
+    var shown=expanded?items:items.slice(0,LIMIT);
+    shown.forEach(function(it){
+      var li=el("li"), a=el("a"); a.href=it.href; a.target="_blank"; a.rel="noopener noreferrer";
+      a.appendChild(el("div","t",it.title));
+      var d=el("div","d"); var b=el("b",null,it.site||""); d.appendChild(b);
+      if(it.date){d.appendChild(document.createTextNode(" · "+it.date));}
+      a.appendChild(d); li.appendChild(a); list.appendChild(li);
+    });
+    if(!expanded&&items.length>LIMIT){
+      var m=el("button","more","More stories ⌄"); m.type="button";
+      m.onclick=function(){expanded=true;render();}; mw.appendChild(m);
+    }
+  }
+  function load(manual){
+    var btn=$("refresh"); btn.disabled=true;
+    fetch("news.json?t="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+    .then(function(j){data=j;render();})
+    .catch(function(){ if(!data){$("meta").textContent="Couldn’t load the news. Check your connection and tap Refresh.";$("meta").className="meta err";} })
+    .then(function(){btn.disabled=false;});
+  }
+  document.querySelector("nav").addEventListener("click",function(ev){
+    var b=ev.target.closest("button[data-k]");if(!b)return;
+    tab=b.getAttribute("data-k");expanded=false;try{localStorage.setItem(KEY,tab);}catch(e){}
+    render();window.scrollTo(0,0);
+  });
+  $("refresh").addEventListener("click",function(){load(true);});
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)load(false);});
+  render();load(false);
+})();
+</script>
+</body>
+</html>
